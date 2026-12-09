@@ -1,0 +1,257 @@
+{
+    "variable":  [
+                     {
+                         "key":  "baseUrl",
+                         "type":  "string",
+                         "value":  "http://localhost:8080"
+                     },
+                     {
+                         "key":  "usuarioId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "nickname",
+                         "type":  "string",
+                         "value":  "postman_test"
+                     },
+                     {
+                         "key":  "correo",
+                         "type":  "string",
+                         "value":  "postman.test@example.com"
+                     },
+                     {
+                         "key":  "password",
+                         "type":  "string",
+                         "value":  ""
+                     }
+                 ],
+    "event":  [
+                  {
+                      "script":  {
+                                     "exec":  [
+                                                  "const raw = pm.request.url.toString() + \" \" + (pm.request.body ? pm.request.body.raw || \"\" : \"\");",
+                                                  "const keys = [...raw.matchAll(/\\{\\{(\\w+Id)\\}\\}/g)].map(m =\u003e m[1]);",
+                                                  "const invalid = keys.filter(k =\u003e !/^[1-9]\\d*$/.test(String(pm.variables.get(k) || \"\")));",
+                                                  "if (invalid.length) {",
+                                                  "    console.error(\"Identificadores pendientes: \" + invalid.join(\", \"));",
+                                                  "    pm.execution.skipRequest();",
+                                                  "}"
+                                              ],
+                                     "type":  "text/javascript"
+                                 },
+                      "listen":  "prerequest"
+                  }
+              ],
+    "info":  {
+                 "description":  "Coleccion SONORA para comprobacion local. Ejecutar las solicitudes individualmente y utilizar solo identificadores de registros de prueba.",
+                 "name":  "SONORA - Usuarios",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "item":  [
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/api/usuarios",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "Listar usuarios",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 200\u0027, function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\n    \"nombre\": \"Usuario de Prueba\",\n    \"nickname\": \"{{nickname}}\",\n    \"correo\": \"{{correo}}\",\n    \"password\": \"{{password}}\",\n    \"rol\": \"USUARIO\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/usuarios",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "Crear usuario",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 201\u0027, function () {",
+                                                                   "    pm.response.to.have.status(201);",
+                                                                   "});",
+                                                                   "if (pm.response.code === 201) {",
+                                                                   "    const data = pm.response.json();",
+                                                                   "    pm.test(\u0027Identificador recibido\u0027, function () {",
+                                                                   "        pm.expect(data.id).to.be.a(\u0027number\u0027);",
+                                                                   "    });",
+                                                                   "    if (Number.isSafeInteger(data.id) \u0026\u0026 data.id \u003e 0) {",
+                                                                   "        pm.collectionVariables.set(\u0027usuarioId\u0027, String(data.id));",
+                                                                   "    }",
+                                                                   "}"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "GET",
+                                     "url":  "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "Obtener usuario",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 200\u0027, function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\n    \"nombre\": \"Usuario Actualizado\",\n    \"nickname\": \"{{nickname}}\",\n    \"correo\": \"{{correo}}\",\n    \"rol\": \"USUARIO\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "PUT",
+                                     "url":  "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "Actualizar usuario",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 200\u0027, function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "request":  {
+                                     "body":  {
+                                                  "raw":  "{\n    \"correo\": \"{{correo}}\",\n    \"password\": \"{{password}}\"\n}",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              },
+                                                  "mode":  "raw"
+                                              },
+                                     "method":  "POST",
+                                     "url":  "{{baseUrl}}/api/usuarios/login",
+                                     "header":  [
+                                                    {
+                                                        "key":  "Content-Type",
+                                                        "value":  "application/json"
+                                                    }
+                                                ]
+                                 },
+                     "name":  "Iniciar sesion",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 200\u0027, function () {",
+                                                                   "    pm.response.to.have.status(200);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "request":  {
+                                     "method":  "DELETE",
+                                     "url":  "{{baseUrl}}/api/usuarios/{{usuarioId}}",
+                                     "header":  [
+
+                                                ]
+                                 },
+                     "name":  "Eliminar usuario",
+                     "event":  [
+                                   {
+                                       "script":  {
+                                                      "exec":  [
+                                                                   "pm.test(\u0027HTTP 204\u0027, function () {",
+                                                                   "    pm.response.to.have.status(204);",
+                                                                   "});"
+                                                               ],
+                                                      "type":  "text/javascript"
+                                                  },
+                                       "listen":  "test"
+                                   }
+                               ],
+                     "response":  [
+
+                                  ]
+                 }
+             ],
+    "auth":  {
+                 "type":  "noauth"
+             }
+}
